@@ -1,17 +1,12 @@
 import { useState } from "react";
-
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
-
 import Dashboard from "./pages/Dashboard";
 import RegisterDeviation from "./pages/RegisterDeviation";
 import DeviationOverview from "./pages/DeviationOverview";
 import DeviationDetails from "./pages/DeviationDetails";
-
 import type { Deviation, PageType, StatusType } from "./types/Deviation";
-
 import { loadItems, saveItems } from "./utils/Storage";
-
 import "./App.css";
 
 export default function App() {
@@ -32,15 +27,12 @@ export default function App() {
     if (!success) {
       setNotice("Lagringen mislyktes. Prøv et mindre bilde.");
     }
-
-    return success;
   }
 
   function registerDeviation(deviation: Deviation) {
-    if (save([deviation, ...items])) {
-      setNotice("Avviket er registrert!");
-      setPage("overview");
-    }
+    save([deviation, ...items]);
+    setNotice("Avviket er registrert!");
+    setPage("overview");
   }
 
   function openDetail(id: number) {
@@ -54,13 +46,12 @@ export default function App() {
   }
 
   function updateDeviation(updatedDeviation: Deviation) {
-    const nextItems = items.map((item) =>
-      item.id === updatedDeviation.id ? updatedDeviation : item,
+    save(
+      items.map((item) =>
+        item.id === updatedDeviation.id ? updatedDeviation : item,
+      ),
     );
-
-    if (save(nextItems)) {
-      setNotice("Avviket er oppdatert!");
-    }
+    setNotice("Avviket er oppdatert!");
   }
 
   function deleteDeviation(id: number) {
@@ -86,10 +77,7 @@ export default function App() {
     save(
       items.map((item) =>
         item.id === id
-          ? {
-              ...item,
-              comments: [...item.comments, newComment],
-            }
+          ? { ...item, comments: [...item.comments, newComment] }
           : item,
       ),
     );
@@ -144,9 +132,9 @@ export default function App() {
               deviation={selected}
               navigateBack={() => navigate("overview")}
               changeStatus={changeStatus}
+              updateDeviation={updateDeviation}
               deleteDeviation={deleteDeviation}
               addComment={addComment}
-              updateDeviation={updateDeviation}
             />
           )}
         </div>

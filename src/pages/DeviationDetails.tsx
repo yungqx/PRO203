@@ -1,7 +1,5 @@
 import { useState } from "react";
-
 import type { Deviation, StatusType, SeverityType } from "../types/Deviation";
-
 import { CATEGORIES } from "../types/Deviation";
 import { Severity, Status, Empty } from "../components/UI";
 
@@ -9,18 +7,18 @@ type Props = {
   deviation: Deviation | null;
   navigateBack: () => void;
   changeStatus: (id: number, status: StatusType) => void;
+  updateDeviation: (deviation: Deviation) => void;
   deleteDeviation: (id: number) => void;
   addComment: (id: number, text: string) => void;
-  updateDeviation: (updatedDeviation: Deviation) => void;
 };
 
 export default function DeviationDetails({
   deviation,
   navigateBack,
   changeStatus,
+  updateDeviation,
   deleteDeviation,
   addComment,
-  updateDeviation,
 }: Props) {
   const [comment, setComment] = useState("");
   const [editing, setEditing] = useState(false);
@@ -41,7 +39,8 @@ export default function DeviationDetails({
     );
   }
 
-  const currentDeviation = deviation;
+  // Sikrer at TypeScript vet at avviket finnes.
+  const currentDeviation: Deviation = deviation;
 
   function startEditing() {
     setEditTitle(currentDeviation.title);
@@ -53,19 +52,18 @@ export default function DeviationDetails({
 
   function saveChanges() {
     if (!editTitle.trim() || !editDescription.trim()) {
-      alert("Du må fylle ut både tittel og beskrivelse.");
+      alert("Fyll ut både tittel og beskrivelse.");
       return;
     }
 
-    const updatedDeviation: Deviation = {
+    updateDeviation({
       ...currentDeviation,
       title: editTitle.trim(),
       description: editDescription.trim(),
       category: editCategory,
       severity: editSeverity,
-    };
+    });
 
-    updateDeviation(updatedDeviation);
     setEditing(false);
   }
 
@@ -87,13 +85,18 @@ export default function DeviationDetails({
           <p className="eyebrow">
             AVVIK #{String(currentDeviation.id).slice(-6)}
           </p>
-
           <h1>{currentDeviation.title}</h1>
-
           <p className="subheading">Registrert {currentDeviation.date}</p>
         </div>
 
-        <Status value={currentDeviation.status} />
+        <div>
+          <Status value={currentDeviation.status} />
+          {!editing && (
+            <button className="button primary" onClick={startEditing}>
+              Rediger avvik
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="detail-grid">
@@ -169,7 +172,6 @@ export default function DeviationDetails({
               )}
 
               <h2>Beskrivelse</h2>
-
               <p className="detail-description">
                 {currentDeviation.description}
               </p>
@@ -190,10 +192,6 @@ export default function DeviationDetails({
                   <strong>{currentDeviation.date}</strong>
                 </div>
               </div>
-
-              <button className="button primary" onClick={startEditing}>
-                Rediger avvik
-              </button>
             </>
           )}
         </section>
@@ -203,7 +201,6 @@ export default function DeviationDetails({
 
           <label className="field">
             <span>Status</span>
-
             <select
               value={currentDeviation.status}
               onChange={(e) =>
@@ -253,7 +250,6 @@ export default function DeviationDetails({
 
         <label className="field">
           <span>Ny kommentar</span>
-
           <textarea
             rows={3}
             value={comment}
